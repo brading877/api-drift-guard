@@ -1,0 +1,154 @@
+{
+  "name": "API Drift Guard — Scheduled Breaking Change Feed Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000001",
+      "name": "Hourly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "contractMonitor",
+        "operation": "listRecentFeedChanges",
+        "provider": "",
+        "severity": "BREAKING",
+        "since": "={{ new Date(Date.now() - 3600000).toISOString() }}",
+        "limit": 10
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000002",
+      "name": "Fetch Recent Breaking API Changes",
+      "type": "n8n-nodes-api-drift-guard.apiDriftGuard",
+      "typeVersion": 1,
+      "position": [
+        480,
+        300
+      ],
+      "credentials": {
+        "apiDriftGuardApi": {
+          "id": "YOUR_API_DRIFT_GUARD_CREDENTIAL_ID",
+          "name": "API Drift Guard API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-breaking-count",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000003",
+      "name": "If Breaking Drift Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/YOUR_SLACK_WORKSPACE/YOUR_CHANNEL/YOUR_WEBHOOK_TOKEN",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `[API Drift Guard] ${$json.count} breaking upstream API change(s) detected: ` + ($json.changes || []).map(c => `${c.vendor} (${c.headVersion}): ${c.breakingCount} breaking`).join('; ') }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a1b2c3d4-1111-4111-8111-000000000004",
+      "name": "Send Slack Drift Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        220
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Hourly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Recent Breaking API Changes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Recent Breaking API Changes": {
+      "main": [
+        [
+          {
+            "node": "If Breaking Drift Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Breaking Drift Found": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Drift Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "01900001-0000-4000-8000-000000000001",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "adg-template-01-scheduled-drift",
+  "tags": [
+    {
+      "name": "OpenAPI"
+    },
+    {
+      "name": "API Drift"
+    }
+  ]
+}

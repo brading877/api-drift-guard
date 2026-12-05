@@ -1,0 +1,21 @@
+# Example CI workflow template for gating OpenAPI pull requests
+name: API Contract Drift Check
+
+on:
+  pull_request:
+    paths:
+      - "openapi/**"
+
+jobs:
+  contract-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract Base OpenAPI Spec
+        run: git show origin/${{ github.base_ref }}:openapi/spec.yaml > /tmp/base-openapi.yaml
+
+      - name: Verify Corpus Fixtures (Example Local Check)
+        run: node examples/verify-fixtures.mjs

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "api-drift-guard": {
+      "transport": "streamable-http",
+      "url": "https://your-deployment.example.com/mcp",
+      "headers": {
+        "X-API-Key": "${API_DRIFT_GUARD_KEY}"
+      }
+    }
+  }
+}

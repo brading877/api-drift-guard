@@ -1,0 +1,37 @@
+{
+  "url": "https://api.example-commerce.dev/admin/2025-10/orders/ord_88412.json",
+  "version": "2025-10",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "x-api-version": "2025-10"
+  },
+  "body": {
+    "order": {
+      "id": 88412901,
+      "name": "#10492",
+      "total_price": "149.50",
+      "currency": "USD",
+      "financial_status": "paid",
+      "customer": {
+        "id": 44019,
+        "email": "ops@acme.io",
+        "tier": "enterprise"
+      },
+      "line_items": [
+        {
+          "sku": "PRO-ANNUAL",
+          "quantity": 2,
+          "unit_price_cents": 7475,
+          "taxable": true
+        },
+        {
+          "sku": "ADDON-SLACK",
+          "quantity": 1,
+          "unit_price_cents": 0,
+          "taxable": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Stripe-Style Billing & Charges API",
+    "version": "2025-11-15"
+  },
+  "security": [
+    { "BearerAuth": [] }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Charge": {
+        "type": "object",
+        "required": ["id", "amount", "currency", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "amount": { "type": "integer" },
+          "currency": { "type": "string", "enum": ["usd", "eur", "cad", "gbp"] },
+          "status": { "type": "string", "enum": ["succeeded", "pending", "failed"] },
+          "receipt_url": { "type": "string", "nullable": false },
+          "legacy_source_id": { "type": "string" },
+          "risk_score": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/charges": {
+      "post": {
+        "summary": "Create a charge",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["amount", "currency"],
+                "properties": {
+                  "amount": { "type": "integer", "minimum": 50 },
+                  "currency": { "type": "string", "enum": ["usd", "eur", "cad", "gbp", "jpy"] },
+                  "description": { "type": "string", "maxLength": 500 },
+                  "metadata_tag": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Charge created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Charge" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List charges",
+        "responses": {
+          "200": {
+            "description": "Charge list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Charge" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/charges/{id}/capture": {
+      "post": {
+        "summary": "Capture an uncaptured charge",
+        "responses": {
+          "200": {
+            "description": "Captured",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Charge" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/charges/{id}/refunds": {
+      "get": {
+        "summary": "List refunds for a charge",
+        "responses": {
+          "200": {
+            "description": "Refund list"
+          }
+        }
+      }
+    }
+  }
+}

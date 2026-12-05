@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Labeled OpenAPI 3.0/3.1 and live JSON payload contract drift benchmark pairs for testing diff engines and AI reviewers.",
+  "cases": [
+    {
+      "id": "stripe-charges-safe",
+      "format": "openapi-json",
+      "base": "stripe-charges-v1.openapi.json",
+      "head": "stripe-charges-v1.1-safe.openapi.json",
+      "expectedVerdict": "NON_BREAKING",
+      "assertions": {
+        "requiredRequestFieldsUnchanged": ["amount", "currency"],
+        "addedRequestCurrencyEnum": "jpy",
+        "addedPath": "/v1/charges/{id}/refunds"
+      }
+    },
+    {
+      "id": "stripe-charges-breaking",
+      "format": "openapi-json",
+      "base": "stripe-charges-v1.openapi.json",
+      "head": "stripe-charges-v2-breaking.openapi.json",
+      "expectedVerdict": "BREAKING",
+      "assertions": {
+        "addedRequiredRequestField": "merchant_region",
+        "removedPath": "/v1/charges/{id}/capture",
+        "chargeAmountTypeFlip": ["integer", "string"],
+        "receiptUrlBecameNullable": true,
+        "idempotencyHeaderBecameRequired": true
+      }
+    },
+    {
+      "id": "shopify-order-json-breaking",
+      "format": "json-snapshot",
+      "base": "shopify-order-v1.snapshot.json",
+      "head": "shopify-order-v2-breaking.snapshot.json",
+      "expectedVerdict": "BREAKING",
+      "assertions": {
+        "orderIdTypeFlip": ["number", "string"],
+        "totalPriceTypeFlip": ["string", "number"],
+        "customerEmailBecameNull": true,
+        "removedField": "financial_status",
+        "deprecationHeaderAdded": "true"
+      }
+    },
+    {
+      "id": "openai-responses-yaml-breaking",
+      "format": "openapi-yaml",
+      "base": "openai-responses-v1.openapi.yaml",
+      "head": "openai-responses-v2-breaking.openapi.yaml",
+      "expectedVerdict": "BREAKING",
+      "assertions": {
+        "removedModelEnum": "gpt-4.1-mini",
+        "removedResponseField": "output_text",
+        "securitySchemeChangedTo": "apiKey",
+        "deprecatedTemperature": true
+      }
+    }
+  ]
+}

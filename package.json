@@ -1,0 +1,21 @@
+{
+  "name": "api-drift-guard-corpus",
+  "version": "1.0.0",
+  "description": "Public OpenAPI 3.x & JSON API contract drift test corpus, integration templates, and developer documentation for LintCraft API Drift Guard.",
+  "type": "module",
+  "homepage": "https://lintcraft.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brading877/api-drift-guard.git"
+  },
+  "author": "Bruce Ding",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "verify": "node examples/verify-fixtures.mjs",
+    "test": "node examples/verify-fixtures.mjs"
+  },
+  "dependencies": {}
+}

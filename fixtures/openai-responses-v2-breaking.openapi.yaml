@@ -1,0 +1,57 @@
+openapi: 3.1.0
+info:
+  title: OpenAI-Style Responses API
+  version: "2.0.0"
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+security:
+  - ApiKeyAuth: []
+paths:
+  /v1/responses:
+    post:
+      summary: Create model response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model, input]
+              properties:
+                model:
+                  type: string
+                  enum: [gpt-4.1, o3-mini]
+                input:
+                  type: string
+                temperature:
+                  type: number
+                  deprecated: true
+                reasoning_effort:
+                  type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, usage]
+                properties:
+                  id:
+                    type: string
+                  usage:
+                    type: object
+                    required: [input_tokens, output_tokens]
+                    properties:
+                      input_tokens:
+                        type: integer
+                      output_tokens:
+                        type: integer
+                      cached_tokens:
+                        type: integer
+                  trace_id:
+                    type: string

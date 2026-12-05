@@ -1,0 +1,37 @@
+{
+  "url": "https://api.example-commerce.dev/admin/2026-04/orders/ord_88412.json",
+  "version": "2026-04",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "x-api-version": "2026-04",
+    "deprecation": "true"
+  },
+  "body": {
+    "order": {
+      "id": "gid://commerce/Order/88412901",
+      "name": "#10492",
+      "total_price": 149.5,
+      "currency": "USD",
+      "customer": {
+        "id": 44019,
+        "email": null,
+        "tier": "enterprise"
+      },
+      "line_items": [
+        {
+          "sku": "PRO-ANNUAL",
+          "quantity": 2,
+          "unit_price_cents": 7475,
+          "taxable": true
+        },
+        {
+          "sku": "ADDON-SLACK",
+          "quantity": 1,
+          "unit_price_cents": 0
+        }
+      ],
+      "fulfillment_channel": "warehouse-us-east"
+    }
+  }
+}
